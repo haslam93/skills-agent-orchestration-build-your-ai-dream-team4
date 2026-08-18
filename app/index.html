@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+      (() => {
+        const param = new URLSearchParams(window.location.search).get("clawpilotTheme");
+        const theme =
+          param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", theme);
+      })();
+    </script>
+    <style>
+      :root {
+        color-scheme: light;
+        --cp-bg: #f7f4ef;
+        --cp-bg-elevated: #fcfbf8;
+        --cp-surface: #ffffff;
+        --cp-surface-soft: #f5f5f5;
+        --cp-border: #dedede;
+        --cp-border-strong: #919191;
+        --cp-text: #242424;
+        --cp-text-muted: #5c5c5c;
+        --cp-text-soft: #6f6f6f;
+        --cp-accent: #b11f4b;
+        --cp-accent-hover: #9a1a41;
+        --cp-accent-soft: rgba(177, 31, 75, 0.08);
+        --cp-accent-fg: #ffffff;
+        --cp-success: #16a34a;
+        --cp-danger: #dc2626;
+        --cp-warning: #f59e0b;
+        --cp-link: #0078d4;
+        --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+        --cp-overlay: rgba(255, 255, 255, 0.8);
+        --cp-panel: rgba(255, 255, 255, 0.86);
+        --cp-panel-strong: rgba(255, 255, 255, 0.96);
+        --cp-sheen: rgba(255, 255, 255, 0.55);
+        --cp-highlight: rgba(177, 31, 75, 0.12);
+      }
+      html[data-theme="dark"] {
+        color-scheme: dark;
+        --cp-bg: #3d3b3a;
+        --cp-bg-elevated: #343231;
+        --cp-surface: #292929;
+        --cp-surface-soft: #2e2e2e;
+        --cp-border: #474747;
+        --cp-border-strong: #5f5f5f;
+        --cp-text: #dedede;
+        --cp-text-muted: #919191;
+        --cp-text-soft: #b0b0b0;
+        --cp-accent: #fd8ea1;
+        --cp-accent-hover: #fb7b91;
+        --cp-accent-soft: rgba(253, 142, 161, 0.14);
+        --cp-accent-fg: #1a1a1a;
+        --cp-success: #4ade80;
+        --cp-danger: #f87171;
+        --cp-warning: #fbbf24;
+        --cp-link: #4da6ff;
+        --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+        --cp-overlay: rgba(41, 41, 41, 0.88);
+        --cp-panel: rgba(41, 41, 41, 0.72);
+        --cp-panel-strong: rgba(41, 41, 41, 0.96);
+        --cp-sheen: rgba(255, 255, 255, 0.04);
+        --cp-highlight: rgba(253, 142, 161, 0.12);
+      }
+    </style>
+    <title>Project Pulse</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="hero">
+        <p class="hero__eyebrow">Portfolio overview</p>
+        <h1 class="hero__title">Project Pulse</h1>
+        <p class="hero__summary">
+          A concise view of project health, ownership, priorities, and the work moving each initiative forward.
+        </p>
+      </header>
+
+      <section aria-labelledby="dashboard-title">
+        <h2 id="dashboard-title" class="sr-only">Current projects</h2>
+        <div id="dashboard" class="dashboard" aria-live="polite" aria-busy="true">
+          <div class="dashboard-state" data-state="loading" role="status">
+            <strong>Loading projects</strong>
+            <p>Gathering the latest portfolio updates.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const dashboard = document.querySelector("#dashboard");
+      const requiredFields = ["name", "owner", "status", "recentActivity", "priority"];
+      const statusVariants = {
+        "on track": "status--on-track",
+        "at risk": "status--at-risk",
+        "blocked": "status--blocked",
+        "complete": "status--complete"
+      };
+      const priorityVariants = {
+        "high": "priority--high",
+        "medium": "priority--medium",
+        "low": "priority--low"
+      };
+
+      function createElement(tagName, className, text) {
+        const element = document.createElement(tagName);
+        if (className) {
+          element.className = className;
+        }
+        if (text !== undefined) {
+          element.textContent = text;
+        }
+        return element;
+      }
+
+      function normalizedVariant(value, variants) {
+        return variants[value.trim().toLocaleLowerCase()] || "";
+      }
+
+      function isValidProject(project) {
+        return (
+          project !== null &&
+          typeof project === "object" &&
+          requiredFields.every(
+            (field) => typeof project[field] === "string" && project[field].trim().length > 0
+          )
+        );
+      }
+
+      function renderState(state, heading, message, isError = false) {
+        const statePanel = createElement(
+          "div",
+          `dashboard-state${isError ? " dashboard-state--error" : ""}`
+        );
+        statePanel.dataset.state = state;
+        statePanel.setAttribute("role", isError ? "alert" : "status");
+        statePanel.append(
+          createElement("strong", "", heading),
+          createElement("p", "", message)
+        );
+        dashboard.replaceChildren(statePanel);
+        dashboard.setAttribute("aria-busy", "false");
+      }
+
+      function createProjectCard(project) {
+        const card = createElement("article", "project-card");
+        const header = createElement("header", "project-card__header");
+        const headingGroup = createElement("div", "");
+        const status = createElement("span", "status-badge", project.status);
+        const statusVariant = normalizedVariant(project.status, statusVariants);
+
+        if (statusVariant) {
+          status.classList.add(statusVariant);
+        }
+
+        headingGroup.append(
+          createElement("h2", "project-card__name", project.name),
+          createElement("p", "project-card__owner", `Owner: ${project.owner}`)
+        );
+        header.append(headingGroup, status);
+
+        const activity = createElement("div", "project-card__activity");
+        activity.append(
+          createElement("strong", "", "Recent activity"),
+          createElement("p", "", project.recentActivity)
+        );
+
+        const footer = createElement("footer", "project-card__footer");
+        const priority = createElement("span", "priority", `Priority: ${project.priority}`);
+        const priorityVariant = normalizedVariant(project.priority, priorityVariants);
+
+        if (priorityVariant) {
+          priority.classList.add(priorityVariant);
+        }
+
+        footer.append(priority);
+        card.append(header, activity, footer);
+        return card;
+      }
+
+      async function loadProjects() {
+        try {
+          const response = await fetch("project-data.json");
+
+          if (!response.ok) {
+            throw new Error(`Project request failed with status ${response.status}`);
+          }
+
+          let data;
+          try {
+            data = await response.json();
+          } catch {
+            renderState(
+              "malformed",
+              "Project data is malformed",
+              "The project data file could not be read as valid JSON.",
+              true
+            );
+            return;
+          }
+
+          if (
+            data === null ||
+            typeof data !== "object" ||
+            !Array.isArray(data.projects) ||
+            !data.projects.every(isValidProject)
+          ) {
+            renderState(
+              "malformed",
+              "Project data is malformed",
+              "Every project must include a name, owner, status, recent activity, and priority.",
+              true
+            );
+            return;
+          }
+
+          if (data.projects.length === 0) {
+            renderState(
+              "empty",
+              "No projects to show",
+              "Project updates will appear here when they become available."
+            );
+            return;
+          }
+
+          const cards = data.projects.map(createProjectCard);
+          dashboard.replaceChildren(...cards);
+          dashboard.dataset.state = "ready";
+          dashboard.setAttribute("aria-busy", "false");
+        } catch {
+          renderState(
+            "fetch-error",
+            "Projects could not be loaded",
+            "Check the local server and try refreshing the page.",
+            true
+          );
+        }
+      }
+
+      loadProjects();
+    </script>
+  </body>
+</html>

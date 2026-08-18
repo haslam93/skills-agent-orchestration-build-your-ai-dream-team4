@@ -1,0 +1,39 @@
+{
+  "projects": [
+    {
+      "name": "Student Success Analytics",
+      "owner": "Maya Chen",
+      "status": "On Track",
+      "recentActivity": "Completed the advising dashboard pilot and incorporated feedback from three faculty teams.",
+      "priority": "High"
+    },
+    {
+      "name": "Campus Wi-Fi Modernization",
+      "owner": "Liam Patel",
+      "status": "At Risk",
+      "recentActivity": "Vendor lead times shifted the library access-point rollout by approximately two weeks.",
+      "priority": "High"
+    },
+    {
+      "name": "Research Grants Portal",
+      "owner": "Sofia Martinez",
+      "status": "Blocked",
+      "recentActivity": "Security review is paused pending clarification of the external identity-provider requirements.",
+      "priority": "Medium"
+    },
+    {
+      "name": "Digital Course Catalogue",
+      "owner": "Noah Williams",
+      "status": "Complete",
+      "recentActivity": "Production launch completed successfully, with accessibility checks and content migration signed off.",
+      "priority": "Medium"
+    },
+    {
+      "name": "Sustainability Reporting Hub",
+      "owner": "Avery Thompson",
+      "status": "On Track",
+      "recentActivity": "Published the first energy-use data model and scheduled stakeholder validation sessions.",
+      "priority": "Low"
+    }
+  ]
+}
